@@ -1,23 +1,36 @@
 
-require("dotenv").config();
-
 const {
   Client,
   GatewayIntentBits,
-  Events,
   Collection,
-  ActivityType
+  Events,
+  ActivityType,
+  EmbedBuilder
 } = require("discord.js");
 
 const fs = require("fs");
 const path = require("path");
-
 const config = require("./config.json");
+const database = require("./database");
 const handler = require("./commands-handler");
 
-if (!process.env.DISCORD_TOKEN) {
-  throw new Error("DISCORD_TOKEN is missing!");
+const START_TIME = Date.now();
+
+function validateConfig() {
+  const required = ["token", "clientId", "guildId", "ownerId"];
+
+  for (const key of required) {
+    if (!config[key] || config[key].startsWith("PUT_")) {
+      throw new Error(`Missing config value: ${key}`);
+    }
+  }
+
+  if (!Array.isArray(config.developerIds)) {
+    throw new Error("developerIds must be an array");
+  }
 }
+
+validateConfig();
 
 const client = new Client({
   intents: [
@@ -30,7 +43,8 @@ const client = new Client({
 });
 
 client.commands = new Collection();
-client.startedAt = Date.now();
+client.config = config;
+client.database = database;
 
 const commands = require("./commands");
 
@@ -39,22 +53,23 @@ for (const command of commands) {
 }
 
 client.once(Events.ClientReady, async (readyClient) => {
-  console.log("================================");
-  console.log("       PROXSY STUDIO");
-  console.log("================================");
+  console.log("");
+  console.log("╔══════════════════════════════╗");
+  console.log("║       PROXSY STUDIO          ║");
+  console.log("║       SYSTEM ONLINE          ║");
+  console.log("╚══════════════════════════════╝");
   console.log(`Bot: ${readyClient.user.tag}`);
-  console.log(`ID: ${readyClient.user.id}`);
   console.log(`Servers: ${readyClient.guilds.cache.size}`);
-  console.log("Status: ONLINE");
-  console.log("================================");
+  console.log(`Commands: ${client.commands.size}`);
+  console.log(`Owner: ${config.ownerId}`);
+  console.log(`Timezone: ${config.timezone}`);
+  console.log(`Startup: ${new Date().toISOString()}`);
 
   readyClient.user.setPresence({
-    activities: [
-      {
-        name: "Proxsy Studio | Bot Maker",
-        type: ActivityType.Watching
-      }
-    ],
+    activities: [{
+      name: "Proxsy Studio | Bot Maker",
+      type: ActivityType.Watching
+    }],
     status: "online"
   });
 });
@@ -68,7 +83,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     console.error("Command Error:", error);
 
     const response = {
-      content: "حدث خطأ أثناء تنفيذ الأمر. حاول مرة أخرى.",
+      content: "حدث خطأ أثناء تنفيذ الأمر.",
       ephemeral: true
     };
 
@@ -81,7 +96,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 });
 
 client.on(Events.Error, (error) => {
-  console.error("Discord Client Error:", error);
+  console.error("Discord Error:", error);
 });
 
 process.on("unhandledRejection", (error) => {
@@ -89,7 +104,8 @@ process.on("unhandledRejection", (error) => {
 });
 
 process.on("uncaughtException", (error) => {
-  console.error("Uncaught Exception:", error);
+  console.error("Critical Error:", error);
+  process.exit(1);
 });
 
 process.on("SIGTERM", () => {
@@ -98,4 +114,23 @@ process.on("SIGTERM", () => {
   process.exit(0);
 });
 
-client.login(process.env.DISCORD_TOKEN);
+process.on("SIGINT", () => {
+  console.log("Proxsy Studio stopped.");
+  client.destroy();
+  process.exit(0);
+});
+
+async function start() {
+  try {
+    database.loadDatabase();
+
+    console.log("Database loaded successfully.");
+
+    await client.login(config.token);
+  } catch (error) {
+    console.error("Startup failed:", error.message);
+    process.exit(1);
+  }
+}
+
+start();
