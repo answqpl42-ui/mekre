@@ -1,27 +1,37 @@
-require("dotenv").config();
 
 const { REST, Routes } = require("discord.js");
+const config = require("./config.json");
 const commands = require("./commands");
 
-const rest = new REST({ version: "10" })
-  .setToken(process.env.DISCORD_TOKEN);
-
-async function deploy() {
+async function deployCommands() {
   try {
-    console.log("Registering Proxsy Studio commands...");
+    console.log("Starting Proxsy Studio deployment...");
+
+    if (!config.token || !config.clientId || !config.guildId) {
+      throw new Error("Missing bot configuration!");
+    }
+
+    const rest = new REST({ version: "10" })
+      .setToken(config.token);
 
     await rest.put(
       Routes.applicationGuildCommands(
-        process.env.CLIENT_ID,
-        process.env.GUILD_ID
+        config.clientId,
+        config.guildId
       ),
       { body: commands }
     );
 
-    console.log("Commands registered successfully!");
+    console.log("================================");
+    console.log("PROXSY STUDIO");
+    console.log("Commands deployed successfully!");
+    console.log(`Total commands: ${commands.length}`);
+    console.log("================================");
+
   } catch (error) {
-    console.error(error);
+    console.error("Deployment failed:", error);
+    process.exitCode = 1;
   }
 }
 
-deploy();
+deployCommands();
