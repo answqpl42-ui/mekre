@@ -7,18 +7,21 @@ async function deployCommands() {
   try {
     console.log("Starting Proxsy Studio deployment...");
 
-    if (!config.token || !config.clientId || !config.guildId) {
-      throw new Error("Missing bot configuration!");
+    const token = process.env.DISCORD_TOKEN;
+    const clientId = config.clientId;
+    const guildId = config.guildId;
+
+    if (!token || !clientId || !guildId) {
+      throw new Error(
+        "Missing DISCORD_TOKEN, clientId or guildId!"
+      );
     }
 
     const rest = new REST({ version: "10" })
-      .setToken(config.token);
+      .setToken(token);
 
     await rest.put(
-      Routes.applicationGuildCommands(
-        config.clientId,
-        config.guildId
-      ),
+      Routes.applicationGuildCommands(clientId, guildId),
       { body: commands }
     );
 
