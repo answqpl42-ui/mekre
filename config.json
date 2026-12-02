@@ -1,1 +1,10 @@
-
+{
+  "botName": "Proxsy Studio",
+  "ownerId": "PUT_OWNER_ID_HERE",
+  "developerIds": [],
+  "prefix": "!",
+  "currencyName": "Proxsy Coins",
+  "timezone": "Asia/Riyadh",
+  "defaultDiscountDuration": 7,
+  "database": "database.json"
+}
