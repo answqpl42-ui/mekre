@@ -1,3 +1,4 @@
+
 const { SlashCommandBuilder } = require("discord.js");
 
 const commands = [
@@ -22,6 +23,16 @@ const commands = [
     .setDescription("عرض رصيد العملات")
     .addUserOption(o =>
       o.setName("user").setDescription("العضو").setRequired(false)),
+
+  new SlashCommandBuilder()
+    .setName("buycoins")
+    .setDescription("شراء كوينز Proxsy Studio")
+    .addIntegerOption(o =>
+      o.setName("amount")
+        .setDescription("كمية الكوينز المطلوبة")
+        .setMin(10)
+        .setMax(5000)
+        .setRequired(true)),
 
   new SlashCommandBuilder()
     .setName("adddiscount")
