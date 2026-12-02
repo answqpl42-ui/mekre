@@ -1,1 +1,14 @@
-
+{
+  "name": "proxsy-studio",
+  "version": "1.0.0",
+  "description": "Proxsy Studio Discord Management System",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.4.7"
+  }
+}
