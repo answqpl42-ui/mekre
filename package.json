@@ -1,7 +1,8 @@
+
 {
   "name": "proxsy-studio",
   "version": "1.0.0",
-  "description": "Proxsy Studio Discord Management System",
+  "description": "Proxsy Studio Discord Bot Maker",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
