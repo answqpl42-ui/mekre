@@ -1,10 +1,26 @@
+
 {
   "botName": "Proxsy Studio",
+  "token": "PUT_BOT_TOKEN_HERE",
+  "clientId": "PUT_CLIENT_ID_HERE",
+  "guildId": "PUT_GUILD_ID_HERE",
   "ownerId": "PUT_OWNER_ID_HERE",
   "developerIds": [],
   "prefix": "!",
   "currencyName": "Proxsy Coins",
   "timezone": "Asia/Riyadh",
   "defaultDiscountDuration": 7,
-  "database": "database.json"
+  "database": "database.json",
+  "logs": {
+    "purchases": "",
+    "developers": "",
+    "subscriptions": "",
+    "coins": "",
+    "discounts": "",
+    "bots": ""
+  },
+  "settings": {
+    "maintenance": false,
+    "allowNewBots": true
+  }
 }
