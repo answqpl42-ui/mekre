@@ -3,8 +3,14 @@ const { EmbedBuilder } = require("discord.js");
 const { loadDatabase, saveDatabase } = require("./database");
 const config = require("./config.json");
 
+const RECEIVER_ID = "1393743289022287912";
+const COIN_PRICE = 1050;
+const MIN_COINS = 10;
+const MAX_COINS = 5000;
+
 const developerOnly = (id) =>
-  id === config.ownerId || config.developerIds.includes(id);
+  id === config.ownerId ||
+  (config.developerIds || []).includes(id);
 
 module.exports = {
   async execute(interaction) {
@@ -12,6 +18,11 @@ module.exports = {
     const data = loadDatabase();
     const actor = interaction.user.id;
 
+    data.users ||= {};
+    data.discounts ||= {};
+    data.transactions ||= [];
+
+    // عرض الرصيد
     if (command === "balance") {
       const user =
         interaction.options.getUser("user") || interaction.user;
@@ -24,6 +35,51 @@ module.exports = {
       });
     }
 
+    // شراء الكوينز
+    if (command === "buycoins") {
+      const amount = interaction.options.getInteger("amount");
+
+      if (amount < MIN_COINS || amount > MAX_COINS) {
+        return interaction.reply({
+          content: "الكمية المسموحة من 10 إلى 5,000 كوين.",
+          ephemeral: true
+        });
+      }
+
+      const total = amount * COIN_PRICE;
+
+      const embed = new EmbedBuilder()
+        .setColor(0x7137D8)
+        .setTitle("🪙 Proxsy Studio | شراء الكوينز")
+        .setDescription(
+          `مرحباً ${interaction.user}، هذا ملخص طلبك:`
+        )
+        .addFields(
+          { name: "الكمية", value: `${amount.toLocaleString("en-US")} كوين`, inline: true },
+          { name: "السعر", value: `${total.toLocaleString("en-US")} كريدت`, inline: true },
+          { name: "المستلم", value: `<@${RECEIVER_ID}>`, inline: false },
+          {
+            name: "طريقة الدفع",
+            value:
+              `أرسل أمر التحويل التالي في روم التحويل:\n` +
+              `\`#credit ${RECEIVER_ID} ${total} ${amount}coin\`\n\n` +
+              "بعد إتمام التحويل، تواصل مع الإدارة لمراجعة طلبك."
+          },
+          {
+            name: "تنبيه",
+            value: "لن تتم إضافة الكوينز تلقائياً. يجب التحقق من وصول التحويل أولاً."
+          }
+        )
+        .setFooter({ text: "Proxsy Studio • Coins System" })
+        .setTimestamp();
+
+      return interaction.reply({
+        embeds: [embed],
+        ephemeral: true
+      });
+    }
+
+    // أوامر المطور فقط
     if (!developerOnly(actor)) {
       return interaction.reply({
         content: "ليس لديك صلاحية استخدام هذا الأمر.",
