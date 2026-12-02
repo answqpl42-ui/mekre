@@ -1,19 +1,16 @@
-const { Events, EmbedBuilder } = require("discord.js");
+
+const handler = require("./commands-handler");
 
 module.exports = {
-  name: Events.InteractionCreate,
+  name: "interactionCreate",
 
-  async execute(interaction, client) {
+  async execute(interaction) {
     if (!interaction.isChatInputCommand()) return;
 
-    const command = client.commands.get(interaction.commandName);
-
-    if (!command) return;
-
     try {
-      await command.execute(interaction, client);
+      await handler.execute(interaction);
     } catch (error) {
-      console.error(error);
+      console.error("Proxsy Error:", error);
 
       const reply = {
         content: "حدث خطأ أثناء تنفيذ الأمر.",
